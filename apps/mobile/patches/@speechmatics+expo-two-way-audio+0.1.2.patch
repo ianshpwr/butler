@@ -1,0 +1,148 @@
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt b/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
+index 0103151..68b00c9 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
++++ b/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
+@@ -39,6 +39,7 @@ class AudioEngine (context: Context) {
+     var isRecording = false
+     private var isRecordingBeforePause = false
+     var isPlaying = false
++    @Volatile private var shouldStopPlayback = false
+ 
+     // Callbacks
+     var onMicDataCallback: ((ByteArray) -> Unit)? = null
+@@ -252,6 +253,7 @@ class AudioEngine (context: Context) {
+     }
+ 
+     fun playPCMData(data: ByteArray) {
++        shouldStopPlayback = false
+         audioSampleQueue.add(data)
+         if (!isPlaying) {
+             playAudioFromSampleQueue()
+@@ -263,6 +265,9 @@ class AudioEngine (context: Context) {
+             isPlaying = true
+             try {
+                 while (audioSampleQueue.isNotEmpty()){
++                    if (shouldStopPlayback) {
++                        break
++                    }
+                     val data = audioSampleQueue.poll()
+                     if (data != null){
+                         playSample(data)
+@@ -282,6 +287,15 @@ class AudioEngine (context: Context) {
+         }
+     }
+ 
++    /** Immediately discards any queued/buffered playback audio (used for barge-in). */
++    fun stopPlayback() {
++        shouldStopPlayback = true
++        audioSampleQueue.clear()
++        audioTrack.pause()
++        audioTrack.flush()
++        audioTrack.play()
++    }
++
+     private fun playSample(data: ByteArray) {
+         audioTrack.write(data, 0, data.size)
+     }
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioModule.kt b/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioModule.kt
+index 303873e..e08dde0 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioModule.kt
++++ b/node_modules/@speechmatics/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioModule.kt
+@@ -48,7 +48,7 @@ class ExpoTwoWayAudioModule : Module() {
+          Function("tearDown") {
+              audioEngine?.tearDown()
+              audioEngine = null
+-             null
++             Unit
+          }
+ 
+          Function("restart") {
+@@ -62,6 +62,11 @@ class ExpoTwoWayAudioModule : Module() {
+              audioEngine?.playPCMData(data)
+          }
+ 
++         Function("stopPlayback") {
++             audioEngine?.stopPlayback()
++             Unit
++         }
++
+          Function("bypassVoiceProcessing") { bypass: Boolean ->
+              audioEngine?.bypassVoiceProcessing(bypass)
+          }
+@@ -70,12 +75,16 @@ class ExpoTwoWayAudioModule : Module() {
+              audioEngine?.isPlaying ?: false
+          }
+ 
+-        Function("getMicrophoneModeIOS") {
++        Function("getMicrophoneModeIOS") { ->
+             throw UnsupportedOperationException("getMicrophoneModeIOS is only supported on iOS")
++            @Suppress("UNREACHABLE_CODE")
++            ""
+         }
+ 
+-        Function ("setMicrophoneModeIOS") {
++        Function ("setMicrophoneModeIOS") { ->
+             throw UnsupportedOperationException("setMicrophoneModeIOS is only supported on iOS")
++            @Suppress("UNREACHABLE_CODE")
++            Unit
+         }
+ 
+          AsyncFunction("getMicrophonePermissionsAsync") { promise: Promise ->
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/build/core.d.ts b/node_modules/@speechmatics/expo-two-way-audio/build/core.d.ts
+index 3f3e001..26d1928 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/build/core.d.ts
++++ b/node_modules/@speechmatics/expo-two-way-audio/build/core.d.ts
+@@ -1,6 +1,7 @@
+ import { type PermissionResponse } from "expo-modules-core";
+ export declare function initialize(): Promise<any>;
+ export declare function playPCMData(audioData: Uint8Array): any;
++export declare function stopPlayback(): any;
+ export declare function bypassVoiceProcessing(bypass: boolean): any;
+ export declare function toggleRecording(val: boolean): boolean;
+ export declare function isRecording(): boolean;
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/build/core.js b/node_modules/@speechmatics/expo-two-way-audio/build/core.js
+index 8904fc2..65e7348 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/build/core.js
++++ b/node_modules/@speechmatics/expo-two-way-audio/build/core.js
+@@ -5,6 +5,9 @@ export async function initialize() {
+ export function playPCMData(audioData) {
+     return ExpoTwoWayAudioModule.playPCMData(audioData);
+ }
++export function stopPlayback() {
++    return ExpoTwoWayAudioModule.stopPlayback();
++}
+ export function bypassVoiceProcessing(bypass) {
+     return ExpoTwoWayAudioModule.bypassVoiceProcessing(bypass);
+ }
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/ios/AudioEngine.swift b/node_modules/@speechmatics/expo-two-way-audio/ios/AudioEngine.swift
+index 46d6b22..e120400 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/ios/AudioEngine.swift
++++ b/node_modules/@speechmatics/expo-two-way-audio/ios/AudioEngine.swift
+@@ -285,6 +285,12 @@ class AudioEngine {
+         return speechPlayer.isPlaying
+     }
+ 
++    /// Immediately discards any queued/scheduled playback audio (used for barge-in).
++    func stopPlayback() {
++        speechPlayer.stop()
++        updateOutputVolume()
++    }
++    
+     private func checkEngineIsRunning() {
+         if !avAudioEngine.isRunning {
+             start()
+diff --git a/node_modules/@speechmatics/expo-two-way-audio/ios/ExpoTwoWayAudioModule.swift b/node_modules/@speechmatics/expo-two-way-audio/ios/ExpoTwoWayAudioModule.swift
+index 1634369..bfc120f 100644
+--- a/node_modules/@speechmatics/expo-two-way-audio/ios/ExpoTwoWayAudioModule.swift
++++ b/node_modules/@speechmatics/expo-two-way-audio/ios/ExpoTwoWayAudioModule.swift
+@@ -110,6 +110,10 @@ public class ExpoTwoWayAudioModule: Module {
+             self.audioEngine?.playPCMData(pcmData)
+         }
+ 
++        Function("stopPlayback") {
++            self.audioEngine?.stopPlayback()
++        }
++
+         Function("bypassVoiceProcessing") { (bypass: Bool) in
+             self.audioEngine?.bypassVoiceProcessing(bypass)
+         }
