@@ -1,0 +1,38 @@
+# Env files
+.env
+*.env.local
+apps/agent-server/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+.expo/
+dist/
+.next/
+out/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Extraction eval run outputs (cases are committed; raw model outputs are not)
+apps/agent-server/eval/results/
+
+# Tooling / local
+.claude/
+.playwright-mcp/
+
+# Firebase client config (per-developer; see apps/mobile/README.md)
+apps/mobile/google-services.json
+apps/mobile/.env
+
+# Generated test audio
+apps/agent-server/test_output.wav
+apps/agent-server/test_relay_output.wav
