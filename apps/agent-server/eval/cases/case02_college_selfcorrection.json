@@ -1,0 +1,33 @@
+{
+  "name": "case02_college_selfcorrection",
+  "description": "Heavy Hinglish, self-correction (lab report walked back — must NOT appear), hypothetical → idea, 'keep forgetting' urgency, close deadline.",
+  "timezone": "Asia/Kolkata",
+  "started_at": "2026-07-15T20:30:00+05:30",
+  "transcript": [
+    {"role": "user", "text": "yaar aaj bahut hectic day tha college mein, sun na"},
+    {"role": "agent", "text": "Haan, bolo."},
+    {"role": "user", "text": "mujhe DSA ka assignment Friday tak submit karna hai aur wo abhi aadha bhi nahi hua"},
+    {"role": "agent", "text": "Okay, Friday tak. Noted."},
+    {"role": "user", "text": "aur lab report bhi complete karni thi... actually nahi wait, lab report toh maine kal raat ko hi submit kar di thi, chhodo"},
+    {"role": "user", "text": "haan lekin prof Sharma ke email ka reply karna hai, I keep forgetting yaar, teen din ho gaye"},
+    {"role": "agent", "text": "Theek hai."},
+    {"role": "user", "text": "kabhi kabhi sochta hoon Rust seekh loon someday, looks fun, but abhi time hi nahi hai"},
+    {"role": "user", "text": "honestly sab kuch ek saath aa gaya hai, bahut overwhelmed feel ho raha hoon aajkal"},
+    {"role": "agent", "text": "Samajh sakta hoon, ek ek karke ho jayega."}
+  ],
+  "expected": {
+    "tasks": [
+      {"match": ["assignment"], "project_any": ["college", "university", "school", "study", "academic", "dsa"], "priority": "high", "effort_any": ["deep", "medium"], "due_day": "2026-07-17"},
+      {"match": ["email"], "project_any": ["college", "university", "school", "study", "academic", "work"], "priority": "high", "effort_any": ["quick"], "due_day": null}
+    ],
+    "events": [],
+    "reminders": [],
+    "ideas": [
+      {"match": ["rust"]}
+    ],
+    "moods": [
+      {"match_any": ["overwhelmed", "stressed", "hectic"]}
+    ],
+    "must_not_tasks": [["lab report"]]
+  }
+}

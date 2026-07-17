@@ -1,0 +1,33 @@
+{
+  "name": "case01_work_compound",
+  "description": "Compound statement splitting, venting vs specific-behind, urgency language, low-urgency-but-close deadline (priority must come from proximity).",
+  "timezone": "Asia/Kolkata",
+  "started_at": "2026-07-15T20:30:00+05:30",
+  "transcript": [
+    {"role": "user", "text": "ugh okay so today was a lot, let me just dump everything"},
+    {"role": "agent", "text": "Go ahead, I'm listening."},
+    {"role": "user", "text": "so at work I'm so behind on everything this week, it's honestly a mess, I don't even know where to start"},
+    {"role": "agent", "text": "That sounds heavy."},
+    {"role": "user", "text": "like specifically I'm behind on the scraper tests, I need to catch up on those before the sprint review"},
+    {"role": "user", "text": "and I need to sort out the GCSS scoring engine and also fix that export dashboard bug, dono urgent hai, boss ne aaj phir poocha"},
+    {"role": "agent", "text": "Got it."},
+    {"role": "user", "text": "oh and I need to send the invoice to Acme by Tuesday, no rush today but it has to go out"},
+    {"role": "user", "text": "anyway what else... my head's all over the place, feeling pretty scattered honestly"},
+    {"role": "agent", "text": "Take your time."}
+  ],
+  "expected": {
+    "tasks": [
+      {"match": ["scraper"], "project_any": ["work", "job"], "priority_any": ["high", "medium"], "effort_any": ["medium", "deep"], "due_day": null},
+      {"match": ["scoring engine"], "project_any": ["work", "job"], "priority": "high", "effort_any": ["deep", "medium"], "due_day": null},
+      {"match": ["dashboard"], "project_any": ["work", "job"], "priority": "high", "effort_any": ["medium", "deep"], "due_day": null},
+      {"match": ["invoice"], "project_any": ["work", "job"], "priority": "medium", "effort_any": ["quick"], "due_day": "2026-07-21"}
+    ],
+    "events": [],
+    "reminders": [],
+    "ideas": [],
+    "moods": [
+      {"match_any": ["behind", "overwhelmed", "scattered", "mess", "stressed"]}
+    ],
+    "must_not_tasks": [["everything"], ["head"]]
+  }
+}

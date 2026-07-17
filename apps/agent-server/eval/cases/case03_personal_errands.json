@@ -1,0 +1,33 @@
+{
+  "name": "case03_personal_errands",
+  "description": "No over-splitting (call mom = 1 task, groceries = 1 task not milk+eggs), task-with-reminder stays ONE task, standalone reminder (birthday), standalone event (wedding).",
+  "timezone": "Asia/Kolkata",
+  "started_at": "2026-07-15T20:30:00+05:30",
+  "transcript": [
+    {"role": "user", "text": "okay small stuff today, mostly personal things"},
+    {"role": "agent", "text": "Sure, go ahead."},
+    {"role": "user", "text": "I need to call mom, we haven't properly talked in like a week and she'll be upset"},
+    {"role": "user", "text": "I have to pick up my meds from the pharmacy, remind me tomorrow morning please warna main bhool jaunga"},
+    {"role": "agent", "text": "Will do."},
+    {"role": "user", "text": "oh also remind me about dad ka birthday on the 28th, I always forget and it's bad"},
+    {"role": "user", "text": "Priya ki shaadi 26th ko hai by the way, that whole weekend is basically gone"},
+    {"role": "agent", "text": "Sounds like a busy weekend."},
+    {"role": "user", "text": "and we need groceries this weekend, milk eggs sab khatam ho gaya hai"}
+  ],
+  "expected": {
+    "tasks": [
+      {"match": ["call", "mom"], "project_any": ["personal", "family"], "effort_any": ["quick"], "due_day": null, "has_reminder": false},
+      {"match": ["med"], "project_any": ["personal", "health"], "effort_any": ["quick"], "has_reminder": true, "remind_day": "2026-07-16"},
+      {"match": ["grocer"], "project_any": ["personal", "home", "errands", "household"], "effort_any": ["quick", "medium"], "due_day_any": ["2026-07-18", "2026-07-19"]}
+    ],
+    "events": [
+      {"match": ["wedding"], "due_day_any": ["2026-07-26"]}
+    ],
+    "reminders": [
+      {"match": ["birthday"], "remind_day_any": ["2026-07-28"]}
+    ],
+    "ideas": [],
+    "moods": [],
+    "must_not_tasks": [["milk"], ["egg"], ["phone number"]]
+  }
+}

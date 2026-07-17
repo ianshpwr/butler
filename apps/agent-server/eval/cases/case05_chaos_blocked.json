@@ -1,0 +1,32 @@
+{
+  "name": "case05_chaos_blocked",
+  "description": "Blocked task (waiting on advisor), same item carrying deadline AND reminder (one task, not three records), in-session repeat mention (dedupe to one), tangent noise, urgent-no-deadline.",
+  "timezone": "Asia/Kolkata",
+  "started_at": "2026-07-15T20:30:00+05:30",
+  "transcript": [
+    {"role": "user", "text": "okay brain dump time, it's all over the place, bear with me"},
+    {"role": "agent", "text": "No problem, go for it."},
+    {"role": "user", "text": "thesis chapter 3 revision — I sent the draft to my advisor and ab main bas uske reply ka wait kar raha hoon, can't really move forward till then"},
+    {"role": "agent", "text": "Got it, so that's waiting on your advisor."},
+    {"role": "user", "text": "the scholarship essay bhi likhna hai, that one's genuinely important for next semester"},
+    {"role": "user", "text": "did you see the match yesterday? total collapse yaar, unbelievable... anyway where was I"},
+    {"role": "agent", "text": "You were listing things out."},
+    {"role": "user", "text": "haan, visa application form Friday tak bharna hai, remind me Thursday evening please, that one cannot slip"},
+    {"role": "user", "text": "and I really really need to back up my laptop, been putting it off for weeks now"},
+    {"role": "agent", "text": "Okay."},
+    {"role": "user", "text": "oh and haan the scholarship essay, jaisa maine bola, I should start it this week itself"}
+  ],
+  "expected": {
+    "tasks": [
+      {"match": ["thesis"], "project_any": ["college", "university", "academic", "thesis", "study"], "effort_any": ["deep", "medium"], "blocked": true},
+      {"match": ["scholarship"], "project_any": ["college", "university", "academic", "study", "scholarship"], "effort_any": ["deep", "medium"], "blocked": false},
+      {"match": ["visa"], "priority": "high", "due_day": "2026-07-17", "has_reminder": true, "remind_day": "2026-07-16", "blocked": false},
+      {"match": ["laptop"], "priority": "high", "due_day": null, "effort_any": ["quick", "medium"], "blocked": false}
+    ],
+    "events": [],
+    "reminders": [],
+    "ideas": [],
+    "moods": [],
+    "must_not_tasks": [["match"], ["cricket"]]
+  }
+}

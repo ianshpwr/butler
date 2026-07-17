@@ -1,0 +1,32 @@
+{
+  "name": "case04_mood_heavy",
+  "description": "Precision test: almost entirely venting. Exactly ONE real task buried inside. 'Get my act together' and poor sleep must not become tasks; therapy someday-wish is an idea.",
+  "timezone": "Asia/Kolkata",
+  "started_at": "2026-07-15T20:30:00+05:30",
+  "transcript": [
+    {"role": "user", "text": "I don't really have tasks today, just... feeling off"},
+    {"role": "agent", "text": "That's okay. What's on your mind?"},
+    {"role": "user", "text": "I feel like I'm wasting my summer, everyone else has their life together and I'm just here"},
+    {"role": "user", "text": "I keep saying I should get my act together but nothing ever changes, same loop every week"},
+    {"role": "agent", "text": "That sounds exhausting."},
+    {"role": "user", "text": "maybe I'm just tired yaar, neend bhi theek se nahi aa rahi aajkal"},
+    {"role": "user", "text": "I do need to renew my gym membership though, it expired last week and I've been skipping"},
+    {"role": "agent", "text": "Okay, noted."},
+    {"role": "user", "text": "and maybe I should try therapy at some point, I don't know, we'll see"}
+  ],
+  "expected": {
+    "tasks": [
+      {"match": ["gym"], "project_any": ["personal", "health", "fitness"], "effort_any": ["quick"], "priority_any": ["medium", "low"], "due_day": null}
+    ],
+    "events": [],
+    "reminders": [],
+    "ideas": [
+      {"match": ["therapy"]}
+    ],
+    "moods": [
+      {"match_any": ["wasting", "adrift", "lost", "stuck", "off", "down", "aimless", "inadequate"]},
+      {"match_any": ["tired", "sleep", "exhausted", "drained"]}
+    ],
+    "must_not_tasks": [["act together"], ["life together"], ["sleep"], ["summer"]]
+  }
+}
