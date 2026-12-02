@@ -1,0 +1,1 @@
+{ "_comment": "Download your own google-services.json from Firebase console (Project settings > Android app com.voicejournal.app) and save it as apps/mobile/google-services.json. Required for push notifications." }
