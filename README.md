@@ -233,6 +233,54 @@ baked into the app at build time.
 
 ---
 
+## How the voice agent behaves
+
+**It waits for you.** Gemini's default cuts in after under a second of silence,
+which is why it talks over you while you're thinking. The server waits longer
+before deciding you're finished (and the prompt tells it that pauses and "umm"
+are not the end of your turn). Measured against the real API, the default
+1.2 s window rides out a 1 s thinking pause and the reply starts about 2.3 s
+after you stop.
+
+Trade-off — pick a window in `apps/agent-server/.env`:
+
+| `VOICE_PATIENCE` | Waits | Reply starts after you stop | Good for |
+|---|---|---|---|
+| `quick` | 0.8 s | ~2.0 s | short, snappy back-and-forth (may cut in on pauses) |
+| `balanced` (default) | 1.2 s | ~2.3 s | normal rambling |
+| `patient` | 1.5 s | ~2.7 s | slow, reflective talking |
+
+**It changes tone when you ask.** No buttons — just say it, in English or
+Hinglish, any time during the conversation:
+
+| Say | You get |
+|---|---|
+| "pamper me" / "be lovey-dovey" | soft, slow, doting, sweet pet names |
+| "motivate me" / "hype me up" | upbeat coach |
+| "calm me down" | slow, soothing, grounding |
+| "be strict with me" | direct, firm tough love |
+| "make me laugh" | playful, witty |
+| "be professional" / "be brief" | concise and neutral |
+| "go back to normal" | the default warm listener |
+
+Anything free-form works too ("talk like a wise grandma", "speak slower").
+Style requests are never saved as tasks or moods.
+
+### Testing the voice behaviour
+
+```bash
+cd apps/agent-server
+./.venv/bin/python test_voice_behavior.py            # all 8 checks
+./.venv/bin/python test_voice_behavior.py pamper     # one by name
+```
+
+Speaks synthesised audio (macOS `say`) to the real Gemini Live API and checks:
+no cutting in during 0.8 s / 1.0 s / Hinglish pauses, reply within the latency
+budget, short replies, tone switching by voice (pamper → strict → normal),
+motivate, and barge-in. Costs a few cents; needs `GEMINI_API_KEY`.
+
+---
+
 ## The dashboard
 
 | View | What it's for |
@@ -325,6 +373,10 @@ run `rm -rf apps/dashboard/.next`, and start it again.
 
 **Dashboard shows empty transcripts.** `TRANSCRIPT_ENC_KEY` doesn't match the
 agent-server's, or is missing. The decrypt failure is logged server-side.
+
+**Voice sessions fail with `1011 ... exceeded your current quota`.** The Gemini
+Live API limits concurrent sessions and requests on free keys. Close other tabs
+or scripts using the same key, wait a minute, or enable billing on the key.
 
 **`/talk` never connects.** The page needs `ws://` or `wss://` reachable from
 the browser. An HTTPS dashboard **cannot** connect to a `ws://` agent-server —
