@@ -123,7 +123,7 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
           ))}
         </datalist>
         <p className="mt-2 text-xs text-neutral-500">
-          Used to resolve relative dates ("next Friday") and quiet hours.
+          Used to resolve relative dates (&ldquo;next Friday&rdquo;) and quiet hours.
         </p>
       </section>
 

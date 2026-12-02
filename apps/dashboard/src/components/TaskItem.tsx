@@ -76,11 +76,13 @@ export function TaskItem({
   }
 
   const done = task.status === "done";
+  // Captured once per mount: keeps render pure (Date.now() is not).
+  const [now] = useState(() => Date.now());
   const overdue =
     !done &&
     task.due_at != null &&
-    new Date(task.due_at).getTime() < Date.now() &&
-    dayKey(task.due_at, tz) !== dayKey(new Date(), tz);
+    new Date(task.due_at).getTime() < now &&
+    dayKey(task.due_at, tz) !== dayKey(new Date(now), tz);
 
   const input =
     "w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-sm focus:border-indigo-400 focus:outline-none";
