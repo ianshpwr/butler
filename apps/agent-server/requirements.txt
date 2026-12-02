@@ -3,6 +3,7 @@ uvicorn[standard]
 websockets
 python-dotenv
 google-genai
+httpx
 numpy
 scipy
 asyncpg

@@ -22,24 +22,82 @@ exactly what is sent where and what is retained.
 
 ---
 
-## Prerequisites
 
-- **Python 3.14** (the venv is built with it) and **Node 20+**
-- A **Postgres** database with `pgvector` — the project uses [Neon](https://neon.tech)
-- A **Gemini API key**
-
----
-
-## Quick start (web + extension, ~5 minutes)
+## Download
 
 ```bash
-git clone https://github.com/ianshpwr/butler.git && cd butler
-# 1. create apps/agent-server/.env and apps/dashboard/.env.local (section 1)
-# 2. backend:   cd apps/agent-server && python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt && ./.venv/bin/uvicorn main:app --port 8000
-# 3. dashboard: cd apps/dashboard && npm install && node scripts/seed-user.mjs you@example.com && npm run dev
+git clone https://github.com/ianshpwr/butler.git
+cd butler
 ```
 
-Then open <http://localhost:3000>, sign in, and go to **Talk**.
+No git? On GitHub click **Code → Download ZIP**, unzip it, and open a terminal in the folder.
+
+## Run it (web dashboard + backend)
+
+You need three things first (all have free tiers):
+
+| Need | Get it |
+|---|---|
+| Python 3.12+ (built and tested on 3.14) and Node 20+ | [python.org](https://python.org), [nodejs.org](https://nodejs.org) |
+| A Postgres database with pgvector | Create a project at [neon.tech](https://neon.tech), copy its connection string |
+| A Gemini API key | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+
+**Step 1 — backend** (terminal 1)
+
+```bash
+cd apps/agent-server
+cp ../../.env.example .env        # then edit .env: GEMINI_API_KEY, DATABASE_URL, TRANSCRIPT_ENC_KEY
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m uvicorn main:app --port 8000
+```
+
+Generate the encryption key with `openssl rand -base64 32`. Check it:
+`curl localhost:8000/health` → `{"status":"ok","db":"ok"}`. Tables are created
+automatically on first start.
+
+**Step 2 — dashboard** (terminal 2)
+
+```bash
+cd apps/dashboard
+# create .env.local with the variables below
+npm install
+node scripts/seed-user.mjs you@example.com    # prints your login password
+npm run dev
+```
+
+`apps/dashboard/.env.local`:
+
+```ini
+GEMINI_API_KEY=...                # same key
+DATABASE_URL=...                  # same database
+TRANSCRIPT_ENC_KEY=...            # byte-identical to the backend's
+AUTH_SECRET=...                   # openssl rand -base64 32
+AUTH_TRUST_HOST=true
+NEXTAUTH_URL=http://localhost:3000
+AGENT_SERVER_URL=http://localhost:8000
+NEXT_PUBLIC_AGENT_SERVER_WS_URL=ws://localhost:8000/ws/session
+```
+
+**Step 3 — use it.** Open <http://localhost:3000>, sign in with the email and
+password from step 2, click **Talk**, allow the microphone and start speaking.
+Your session shows up under **Sessions**, and its tasks, ideas and moods are
+sorted into the other views within seconds of tapping **Done**.
+
+Stop either server with <kbd>Ctrl+C</kbd>.
+
+### Add the Chrome extension (optional)
+
+`chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick
+the `apps/extension` folder. Press <kbd>⌘⇧Y</kbd> / <kbd>Ctrl+Shift+Y</kbd> in
+Chrome to open the talk popup.
+
+### Install on an Android phone (optional)
+
+See [From the phone](#from-the-phone). Short version: set the URLs in
+`apps/mobile/.env`, then `eas build -p android --profile preview` and install
+the APK from the link EAS gives you. The phone must be able to reach your
+backend, so use your LAN IP, a tunnel, or a deployed server — not `localhost`.
 
 ---
 
@@ -89,7 +147,7 @@ Optional:
 cd apps/agent-server
 python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
-./.venv/bin/uvicorn main:app --port 8000
+./.venv/bin/python -m uvicorn main:app --port 8000
 ```
 
 Migrations in `migrations/*.sql` run **automatically on boot**, in filename
