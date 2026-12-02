@@ -27,6 +27,7 @@ from constants import DEFAULT_USER_ID
 from crypto_utils import decrypt_transcript, encrypt_transcript
 from extraction import run_extraction
 from push_worker import run_worker as run_push_worker
+from voice_style import build_live_config
 
 load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
@@ -309,11 +310,10 @@ async def voice_session(ws: WebSocket):
                 transcript.append({"role": role, "text": text})
             turn_buffer[role] = ""
 
-    config = types.LiveConnectConfig(
-        response_modalities=["AUDIO"],
-        input_audio_transcription={},
-        output_audio_transcription={},
-        system_instruction=SYSTEM_PROMPT + await _continuity_context(),
+    config = build_live_config(
+        SYSTEM_PROMPT,
+        await _continuity_context(),
+        os.environ.get("VOICE_PATIENCE"),
     )
 
     try:
