@@ -316,6 +316,13 @@ Raw model output lands in `eval/results/` for inspection. Add a new case in
 
 ## Troubleshooting
 
+**Login succeeds but the page doesn't change / dev server prints a Turbopack
+"Next.js package not found" panic.** A stale build cache. Stop the dashboard,
+run `rm -rf apps/dashboard/.next`, and start it again.
+
+**Port 3000 is already in use.** Run `npm run dev -- -p 3001` and set
+`NEXTAUTH_URL=http://localhost:3001` in `.env.local` to match.
+
 **Dashboard shows empty transcripts.** `TRANSCRIPT_ENC_KEY` doesn't match the
 agent-server's, or is missing. The decrypt failure is logged server-side.
 
