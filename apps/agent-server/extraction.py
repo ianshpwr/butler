@@ -323,6 +323,12 @@ session-framing chatter ("okay brain dump time", "bear with me"), passing \
 remarks about external events (a match result, the weather), or the \
 agent's sympathy.
 
+Ignore requests about HOW THE AGENT SPEAKS ("pamper me", "be strict", "calm \
+me down", "speak slower", "go back to normal"): they are voice-style \
+controls, not tasks, ideas or feelings, and the agent's affectionate or \
+motivational tone is never itself a mood. Only log a feeling if the user \
+actually expresses it in their own content.
+
 EXAMPLE
 
 Transcript:

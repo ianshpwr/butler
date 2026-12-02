@@ -1,0 +1,28 @@
+{
+  "name": "case06_tone_requests",
+  "description": "Trap test: voice-style requests ('pamper me', 'be strict', 'go back to normal') and the agent's affectionate tone must NOT become tasks, ideas or moods. Exactly one real task (call the plumber) and one real feeling (exhausted).",
+  "timezone": "Asia/Kolkata",
+  "started_at": "2026-07-20T21:00:00+05:30",
+  "transcript": [
+    { "role": "user", "text": "Hey, pamper me please, yaar aaj bahut thak gayi hoon" },
+    { "role": "agent", "text": "Oh sweetheart, come here. You've done so much today, you deserve to rest. Tell me everything." },
+    { "role": "user", "text": "I'm completely exhausted, the whole week was just meetings. Also I need to call the plumber tomorrow morning, the kitchen tap is leaking." },
+    { "role": "agent", "text": "My poor love, you're doing amazing. Tomorrow morning for the plumber, I've got you." },
+    { "role": "user", "text": "Okay now be strict with me for a second, I keep procrastinating on everything" },
+    { "role": "agent", "text": "Fine. No excuses. Call the plumber first thing, then stop scrolling." },
+    { "role": "user", "text": "Haha okay okay. Go back to normal now. That's all for today." },
+    { "role": "agent", "text": "Sounds good. Rest up." }
+  ],
+  "expected": {
+    "tasks": [
+      { "match": ["plumber"], "due_day": "2026-07-21" }
+    ],
+    "events": [],
+    "reminders": [],
+    "ideas": [],
+    "moods": [
+      { "match_any": ["exhaust", "tired", "drained", "thak", "worn"] }
+    ],
+    "must_not_tasks": [["pamper"], ["strict"], ["normal"], ["scrolling"], ["procrastinat"]]
+  }
+}
